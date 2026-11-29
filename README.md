@@ -50,11 +50,18 @@ python scripts/run_benchmark.py --offline --variants A,B
 python scripts/smoke_test.py --backend local
 python scripts/run_benchmark.py --backend local --variants A,B
 
+# Một yêu cầu từ CLI (có thể ghi log)
+python scripts/generate_cli.py --task-id sample-001 --variant B --backend local \
+  --log results/raw/demo_cli.jsonl
+
 # Giao diện demo
-python app/demo.py
-# hoặc không cần Gradio:
+python app/demo.py --host 127.0.0.1 --port 7860
+# không cần Gradio / không cần GPU:
 python app/demo.py --cli --offline
+python app/demo.py --check-ui
 ```
+
+Hướng dẫn chi tiết: [docs/demo_guide.md](docs/demo_guide.md).
 
 Kết quả: `results/raw/*.jsonl` (thô) và `results/summary/*.json` (pass@1, syntax validity, latency, error counts).
 
@@ -67,7 +74,8 @@ prompts/        direct.txt (A), structured.txt (B)
 src/            model_loader, prompt_builder, generator, code_extractor,
                 sandbox, evaluator, logging_utils
 app/            demo.py (Gradio + CLI)
-scripts/        check_runtime.py, smoke_test.py, run_benchmark.py, runtime_probe.ipynb
+scripts/        check_runtime.py, smoke_test.py, run_benchmark.py, generate_cli.py,
+                runtime_probe.ipynb
 tests/          unittest (chạy được cả bằng pytest)
 docs/           architecture.md, experiment_protocol.md, report_draft.md,
                 model_architecture.md, generation_pipeline.md, model_comparison.md,
@@ -96,4 +104,4 @@ Lần chạy gần nhất: **16 test, OK**.
 
 - [Kiến trúc Llama 3.1 8B](docs/model_architecture.md) · [Quy trình sinh mã](docs/generation_pipeline.md) · [So sánh Llama/Code Llama/Llama 4](docs/model_comparison.md)
 - [Dataset](docs/dataset.md) · [Metric](docs/metrics.md) · [Baseline](docs/baseline.md) · [Sandbox](docs/sandbox.md)
-- [Giao thức thí nghiệm](docs/experiment_protocol.md) · [Kiến trúc demo](docs/architecture.md) · [Bản nháp báo cáo](docs/report_draft.md)
+- [Hướng dẫn demo alpha](docs/demo_guide.md) · [Giao thức thí nghiệm](docs/experiment_protocol.md) · [Kiến trúc demo](docs/architecture.md) · [Bản nháp báo cáo](docs/report_draft.md)

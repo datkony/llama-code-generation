@@ -12,12 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.code_extractor import extract_code  # noqa: E402
-from src.evaluator import evaluate  # noqa: E402
-from src.generator import GenerationResult, generate_code  # noqa: E402
 from src.logging_utils import append_jsonl, load_config, summarize, write_json  # noqa: E402
 from src.model_loader import decoding_from_config, load_model  # noqa: E402
-from src.prompt_builder import build_messages  # noqa: E402
+from src.pipeline import run_task  # noqa: E402
 
 
 def load_tasks(path: str | Path) -> list[dict]:
@@ -69,32 +66,16 @@ def main() -> int:
     records: list[dict] = []
     for variant in variants:
         for task in chosen:
-            latency = 0.0
-            n_new_tokens = None
-            if args.offline:
-                text = "```python\n" + task["reference_code"] + "\n```"
-            else:
-                messages = build_messages(task, variant)
-                try:
-                    result: GenerationResult = generate_code(model, messages, decoding)
-                    text = result.text
-                    latency = result.latency_s
-                    n_new_tokens = result.n_new_tokens
-                except Exception as exc:  # keep the run going, log the failure
-                    text = ""
-                    score = {
-                        "syntax_valid": False,
-                        "test_passed": False,
-                        "error_type": "generation_error",
-                        "exec_seconds": 0.0,
-                        "stderr": str(exc)[:2000],
-                        "syntax_message": str(exc)[:500],
-                    }
-                    records.append(_record(task, variant, model_info, config, decoding, score, latency, n_new_tokens, text))
-                    continue
-
-            score = evaluate(extract_code(text), task, config)
-            records.append(_record(task, variant, model_info, config, decoding, score, latency, n_new_tokens, text))
+            result = run_task(
+                task,
+                variant=variant,
+                decoding=decoding,
+                config=config,
+                model=model,
+                model_info=model_info,
+                offline=args.offline,
+            )
+            records.append(result.record)
 
     for row in records:
         append_jsonl(raw_path, row)
@@ -111,28 +92,6 @@ def main() -> int:
     write_json(summary_path, summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
-
-
-def _record(task, variant, model_info, config, decoding, score, latency, n_new_tokens, text):
-    return {
-        "task_id": task["task_id"],
-        "split": task.get("split"),
-        "prompt_variant": variant,
-        "model_id": model_info.get("model_id"),
-        "revision": config["model"].get("revision"),
-        "backend": model_info.get("backend"),
-        "provider": model_info.get("provider"),
-        "decoding_config": vars(decoding),
-        "latency_s": latency,
-        "n_new_tokens": n_new_tokens,
-        "syntax_valid": score["syntax_valid"],
-        "syntax_message": score.get("syntax_message"),
-        "test_passed": score["test_passed"],
-        "error_type": score["error_type"],
-        "exec_seconds": score["exec_seconds"],
-        "stderr": score["stderr"],
-        "generation": text[:4000],
-    }
 
 
 if __name__ == "__main__":

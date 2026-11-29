@@ -14,11 +14,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.evaluator import evaluate  # noqa: E402
-from src.generator import GenerationResult, generate_code  # noqa: E402
 from src.logging_utils import append_jsonl, load_config  # noqa: E402
-from src.model_loader import decoding_from_config, load_model  # noqa: E402
-from src.prompt_builder import build_messages  # noqa: E402
+from src.model_loader import decoding_from_config  # noqa: E402
+from src.pipeline import run_task  # noqa: E402
 
 
 def load_tasks(path: str | Path) -> list[dict]:
@@ -41,46 +39,21 @@ def main() -> int:
     task = next((t for t in tasks if t["task_id"] == args.task), tasks[0])
     decoding = decoding_from_config(config)
 
-    latency = 0.0
-    n_new_tokens = None
-    if args.offline:
-        text = "```python\n" + task["reference_code"] + "\n```"
-        info = {"backend": "offline-fixture", "model_id": "reference_code", "provider": None}
-    else:
-        try:
-            model, info = load_model(config, backend_override=args.backend)
-        except (RuntimeError, ValueError) as exc:
-            print(f"ERROR: {exc}", file=sys.stderr)
-            return 2
-        messages = build_messages(task, args.variant)
-        result: GenerationResult = generate_code(model, messages, decoding)
-        text = result.text
-        latency = result.latency_s
-        n_new_tokens = result.n_new_tokens
-        info = {**info, **result.info}
+    try:
+        result = run_task(
+            task,
+            variant=args.variant,
+            decoding=decoding,
+            config=config,
+            offline=args.offline,
+            backend_override=args.backend,
+        )
+    except (RuntimeError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
 
-    from src.code_extractor import extract_code
-
-    code = extract_code(text)
-    score = evaluate(code, task, config)
-
-    record = {
-        "task_id": task["task_id"],
-        "split": task.get("split"),
-        "prompt_variant": args.variant,
-        "model_id": info.get("model_id"),
-        "revision": config["model"].get("revision"),
-        "backend": info.get("backend"),
-        "provider": info.get("provider"),
-        "decoding_config": vars(decoding),
-        "latency_s": latency,
-        "n_new_tokens": n_new_tokens,
-        "syntax_valid": score["syntax_valid"],
-        "test_passed": score["test_passed"],
-        "error_type": score["error_type"],
-        "exec_seconds": score["exec_seconds"],
-        "stderr": score["stderr"],
-    }
+    record = result.record
+    code = result.code
     if args.log:
         append_jsonl(ROOT / "results" / "raw" / "smoke_test.jsonl", record)
 
