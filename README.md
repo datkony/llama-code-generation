@@ -2,8 +2,6 @@
 
 Repository này **chỉ chứa mã nguồn demo** cho bài toán sinh hàm Python từ mô tả ngôn ngữ tự nhiên: xây prompt → suy luận Llama 3.1 8B local → trích code → kiểm tra cú pháp → chạy unit test trong sandbox → ghi log JSONL.
 
-> Báo cáo, slide thuyết trình và tài liệu phân tích là sản phẩm nộp riêng, **không nằm trong repository này**. Thư mục `document/` là nội bộ và đã bị `.gitignore` chặn.
-
 **Bản phát hành hiện tại:** `v1.0.4` — tách repo thành mã nguồn demo; các tag trước: `v1.0.3`, `v1.0.2`, `v1.0.1`, `v1.0.0`, `v0.1.0-alpha`.
 
 ## 1. Tổng quan pipeline
@@ -30,10 +28,9 @@ python -m venv .venv
 # Windows PowerShell:
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env      # điền HF_TOKEN (đã chấp nhận license Llama 3.1)
 ```
 
-Không commit `.env`, token hay trọng số. Máy không CUDA chạy được pipeline ở chế độ offline; để sinh thật cần GPU có đủ VRAM cho 8B 4-bit.
+Cấp `HF_TOKEN` trong môi trường của phiên chạy (đã chấp nhận license Llama 3.1). Máy không CUDA chạy được pipeline ở chế độ `--offline`; để sinh thật cần GPU có đủ VRAM cho 8B 4-bit.
 
 ## 3. Chạy demo
 
@@ -47,8 +44,7 @@ python scripts/generate_cli.py --offline --task-id sample-001
 
 # Sinh thật trên Colab/Kaggle có GPU
 python scripts/smoke_test.py --backend local --variant B
-python scripts/generate_cli.py --task-id sample-001 --variant B --backend local \
-  --log results/raw/demo_cli.jsonl
+python scripts/generate_cli.py --task-id sample-001 --variant B --backend local
 python scripts/run_benchmark.py --backend local --variants A,B
 
 # Giao diện Gradio
@@ -58,8 +54,6 @@ python app/demo.py --check-ui               # kiểm tra khởi tạo UI trong C
 ```
 
 Xem [docs/demo_guide.md](docs/demo_guide.md) để biết chi tiết các nút điều khiển và cách đọc log.
-
-Kết quả được ghi ra `results/raw/*.jsonl` và `results/summary/*.json` — thư mục này được tạo khi chạy và **không được commit**.
 
 ## 4. Cấu trúc mã nguồn
 
@@ -79,7 +73,7 @@ scripts/
   smoke_test.py         kiểm tra pipeline một bài
   generate_cli.py       sinh một bài từ CLI
   run_benchmark.py      chạy A/B và tổng hợp summary
-  runtime_probe.ipynb   notebook thiết lập Colab (xóa output trước khi commit)
+  runtime_probe.ipynb   notebook thiết lập và kiểm tra runtime trên Colab
   check_ui_browser.py   kiểm tra UI bằng Chromium headless
   check_sandbox_posix.py kiểm tra guard trên Colab/Linux
 configs/experiment.yaml cấu hình khóa (model, decoding, dataset, sandbox)
@@ -87,7 +81,6 @@ data/tasks.jsonl        40 bài tự biên soạn (5 tune + 35 report)
 prompts/                A = direct.txt, B = structured.txt
 tests/                  unittest cho extractor/prompt/pipeline/sandbox
 docs/                   tài liệu kỹ thuật của demo (xem mục 7)
-document/               tài liệu nội bộ — KHÔNG push GitHub
 ```
 
 ## 5. An toàn khi thực thi mã sinh ra
@@ -114,5 +107,3 @@ python scripts/check_sandbox_posix.py            # POSIX_SANDBOX_OK trên Colab/
 
 - [Kiến trúc demo](docs/architecture.md) · [Luồng sinh mã](docs/generation_pipeline.md) · [Sandbox](docs/sandbox.md)
 - [Dataset](docs/dataset.md) · [Metric](docs/metrics.md) · [Hướng dẫn demo](docs/demo_guide.md)
-
-Các tài liệu về cơ sở lý thuyết chi tiết, báo cáo và slide được nộp ngoài repository này.
