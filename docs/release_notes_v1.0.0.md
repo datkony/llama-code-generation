@@ -1,7 +1,7 @@
 # Release notes — v1.0.0 (bản cuối)
 
 **Ngày khóa:** 29/11/2026 · **Mốc nộp:** 30/11/2026  
-**Tag:** `v1.0.0` · tiền bản: `v0.1.0-alpha` (GĐ4)
+**Tag:** `v1.0.1` (bản đối chiếu, xem mục cuối) · `v1.0.0` (bản phát hành đầu) · tiền bản: `v0.1.0-alpha` (GĐ4)
 
 ## Nội dung phát hành
 
@@ -34,11 +34,17 @@ git ls-files document                            → 0 (không push tài liệu 
 ## Giới hạn đã biết
 
 - Chưa có `results/raw/benchmark_20261127T192206Z.jsonl` trong repo → chưa có p95 và ví dụ lỗi thật; báo cáo ghi rõ giới hạn này, không suy số và không tạo raw giả.
-- Cấu hình kiến trúc đối chiếu từ mirror công khai, chưa đọc từ checkpoint gated; 128 KiB/token là ước lượng, không phải đo VRAM.
+- Cấu hình kiến trúc đã đọc trực tiếp từ checkpoint gated 29/11 (khớp mirror; `head_dim` suy ra); 128 KiB/token vẫn là ước lượng, không phải đo VRAM.
 - Sandbox là tiến trình con + guard best-effort; Windows không giới hạn RAM/network bằng stdlib; test POSIX chưa chạy.
-- UI mới kiểm chứng khởi tạo, chưa test trên trình duyệt thật.
+- UI đã test bằng Chromium headless ở chế độ offline (`UI_BROWSER_OK`); chưa bấm với model thật trên Colab. Test POSIX (`scripts/check_sandbox_posix.py`) vẫn cần chạy trên Colab/Linux.
 - Không có token, secret hay weights trong repo; `.env.example` để trống.
 
 ## Hướng dẫn nộp / chạy lại
 
 Xem [README.md](../README.md), [demo_guide.md](demo_guide.md) và [report_final.md](report_final.md) mục 10.2. Máy không CUDA chỉ chạy `--offline` để kiểm tra pipeline; không báo cáo số liệu từ chế độ này và không fallback sang endpoint (checkpoint có `inferenceProviderMapping: {}`).
+
+## Cập nhật v1.0.1 (29/11/2026)
+
+- Đã đọc `config.json` trực tiếp từ checkpoint gated (cell `hf_access`), cập nhật `docs/model_architecture.md`, `docs/report_final.md` và `document/02_architecture_analysis.md`; mirror chỉ còn dùng để đối chiếu.
+- Thêm `scripts/check_sandbox_posix.py` (chạy trên Colab/Linux) và `scripts/check_ui_browser.py`; browser check chạy tại máy này cho `UI_BROWSER_OK`.
+- Không đổi số liệu benchmark: artifact vẫn dựng từ `run_id=20261127T192206Z`. Lượt đo mới `20261129T124642Z` trên Colab chỉ là bản kiểm chứng lại, chưa được chọn làm nguồn chính cho đến khi có file raw và có quyết định đổi `run_id`.

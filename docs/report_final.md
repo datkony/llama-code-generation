@@ -27,12 +27,12 @@ Khác với encoder–decoder dịch máy, decoder-only không có bước mã h
 
 ### 2.2 Các thành phần đặc trưng của Llama 3.1 8B
 
-Bảng 1 tóm tắt các thành phần được dùng khi giải thích kết quả. Thông số đối chiếu từ hai bản `config.json` công khai của cùng kiến trúc và model card [2][3]; không đọc trực tiếp từ checkpoint gated trong lần này (xem mục 7).
+Bảng 1 tóm tắt các thành phần được dùng khi giải thích kết quả. Thông số đã được đối chiếu trực tiếp từ `config.json` của checkpoint gated ngày 29/11/2026 (cell `hf_access` trong notebook, token chỉ nằm trong môi trường) và từ hai bản mirror công khai cùng model card [2][3][13]. Checkpoint gated không khai báo `head_dim`; giá trị 128 trong bảng là suy từ `hidden_size / num_attention_heads`. KV cache là ước lượng từ config, không phải kết quả đo VRAM.
 
 | Thành phần | Cấu hình tham chiếu | Vai trò trong suy luận |
 |---|---|---|
-| Attention | 32 query head, 8 KV head, `head_dim=128` | GQA [7]: 4 query head chia sẻ 1 nhóm K/V, giảm KV cache so với MHA |
-| Vị trí | RoPE [4], `theta=500000`, `rope_type=llama3` | Quay Q/K theo vị trí; cấu hình riêng của bản 3.1 |
+| Attention | 32 query head, 8 KV head, `head_dim=128` (suy ra) | GQA [7]: 4 query head chia sẻ 1 nhóm K/V, giảm KV cache so với MHA |
+| Vị trí | RoPE [4], `theta=500000`, `factor=8`, `low_freq_factor=1`, `high_freq_factor=4`, `rope_type=llama3` | Quay Q/K theo vị trí; cấu hình riêng của bản 3.1, đọc từ checkpoint gated |
 | Chuẩn hóa | RMSNorm [5], `eps=1e-5` | Ổn định tính toán trước Attention và FFN |
 | FFN | SwiGLU [6], chiều trung gian 14336 | Phần lớn trọng số/chi phí tính toán của block |
 | Chiều sâu | 32 block, `hidden_size=4096` | Quyết định số bước attention cần đi qua |
@@ -159,11 +159,11 @@ Ba lỗi của A gồm 1 `assertion` (mã chạy được nhưng sai kỳ vọng
 1. **Cỡ mẫu:** 35 bài tự biên soạn là nhỏ; khoảng tin cậy của `pass@1` không được tính từ summary, và không ngoại suy sang toàn bộ mô hình hay họ Llama.
 2. **Một lần lấy mẫu:** decoding greedy cho output xác định, nhưng không có nhiều sample để ước lượng độ bền của prompt.
 3. **Thiếu file raw trong repo:** chặn p95, đối chiếu từng bản ghi và trích ví dụ lỗi thật. Không suy p95 từ mean/median và không tạo raw giả.
-4. **Cấu hình kiến trúc:** đọc từ hai mirror công khai, chưa đọc `config.json` từ checkpoint gated; ước lượng KV cache 128 KiB/token là suy từ config, không phải đo VRAM.
+4. **Cấu hình kiến trúc:** đã đọc trực tiếp từ checkpoint gated 29/11 và khớp mirror; riêng `head_dim` không được khai báo nên 128 là suy ra. Ước lượng KV cache 128 KiB/token vẫn là suy từ config, không phải đo VRAM.
 5. **Ngôn ngữ:** prompt tiếng Anh trong khi đề gốc có thể tiếng Việt; không có phép đối chiếu song ngữ.
 6. **Sandbox:** guard best-effort trên Windows; chưa có network namespace hay giới hạn RAM bằng stdlib. Các test POSIX (fork/exec, socket, RAM) chưa chạy; cần chạy trên Colab/Linux.
 7. **UI:** mới kiểm chứng khởi tạo (`--check-ui`), chưa thử bấm nút trên trình duyệt thật.
-8. **Hướng phát triển:** export raw và bổ sung p95 + ví dụ lỗi; tăng tập bài và số sample; chạy sandbox test trên POSIX; đọc config từ checkpoint gated; nếu được phép, đóng gói Docker cho nghiệm thu.
+8. **Hướng phát triển:** export raw và bổ sung p95 + ví dụ lỗi; tăng tập bài và số sample; hoàn tất test sandbox POSIX; nếu được phép, đóng gói Docker cho nghiệm thu. (Đọc config từ checkpoint gated đã xong 29/11.)
 
 ## 8. Kết luận
 
@@ -183,6 +183,7 @@ Ba lỗi của A gồm 1 `assertion` (mã chạy được nhưng sai kỳ vọng
 10. Chen, M. et al. (2021). *Evaluating Large Language Models Trained on Code.* arXiv:2107.03374.
 11. Austin, J. et al. (2021). *Program Synthesis with Large Language Models.* arXiv:2108.07732.
 12. Rozière, B. et al. (2023). *Code Llama: Open Foundation Models for Code.* arXiv:2308.12950.
+13. `config.json` của `meta-llama/Llama-3.1-8B-Instruct` @ `0e9e39f…`, in từ cell `hf_access` của `scripts/runtime_probe.ipynb` trên Colab (29/11/2026; token chỉ dùng trong môi trường).
 
 ## 10. Phụ lục
 

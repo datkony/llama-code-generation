@@ -9,7 +9,7 @@
 - [Báo cáo cuối (PDF)](report.pdf) · [nguồn Markdown](docs/report_final.md)
 - [Slide thuyết trình (PPTX)](presentation.pptx) · [bản PDF dự phòng](presentation.pdf)
 - [Phân tích kết quả](docs/results_analysis.md) · [ghi chú phát hành](docs/release_notes_v1.0.0.md)
-- Tag cuối: `v1.0.0` · tag alpha: `v0.1.0-alpha`. Dựng lại artifact: `python scripts/build_artifacts.py` (cài `requirements-docs.txt` trước).
+- Tag cuối: `v1.0.1` (đối chiếu config gated + check POSIX/browser) · các tag trước: `v1.0.0`, `v0.1.0-alpha`. Dựng lại artifact: `python scripts/build_artifacts.py` (cài `requirements-docs.txt` trước).
 
 ## 1. Trạng thái nhanh
 
@@ -108,7 +108,9 @@ document/       tài liệu nội bộ — KHÔNG push GitHub
 python -m unittest discover -s tests -v
 ```
 
-Lần chạy gần nhất: **19 test, OK**. Kiểm tra giao diện: `python app/demo.py --check-ui` → `UI_OK`. Đối chiếu số liệu artifact: `python scripts/build_artifacts.py --check` → `ARTIFACTS_CONSISTENT`.
+Lần chạy gần nhất: **19 test, OK**. Kiểm tra giao diện: `python app/demo.py --check-ui` → `UI_OK`; test trình duyệt thật: `python scripts/check_ui_browser.py` → `UI_BROWSER_OK` (cần `pip install playwright && playwright install chromium`, chế độ offline). Đối chiếu số liệu artifact: `python scripts/build_artifacts.py --check` → `ARTIFACTS_CONSISTENT`.
+
+Test an toàn chỉ chạy được trên POSIX (Colab/Linux): `python scripts/check_sandbox_posix.py` → mong đợi `POSIX_SANDBOX_OK`. Trên Windows script này báo `SKIP`.
 
 ## 8. Tài liệu kỹ thuật công khai
 
