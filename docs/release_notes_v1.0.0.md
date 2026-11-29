@@ -1,7 +1,7 @@
 # Release notes — v1.0.0 (bản cuối)
 
 **Ngày khóa:** 29/11/2026 · **Mốc nộp:** 30/11/2026  
-**Tag:** `v1.0.1` (bản đối chiếu, xem mục cuối) · `v1.0.0` (bản phát hành đầu) · tiền bản: `v0.1.0-alpha` (GĐ4)
+**Tag:** `v1.0.2` (sửa check POSIX) · `v1.0.1` (bản đối chiếu) · `v1.0.0` (bản phát hành đầu) · tiền bản: `v0.1.0-alpha` (GĐ4)
 
 ## Nội dung phát hành
 
@@ -43,8 +43,9 @@ git ls-files document                            → 0 (không push tài liệu 
 
 Xem [README.md](../README.md), [demo_guide.md](demo_guide.md) và [report_final.md](report_final.md) mục 10.2. Máy không CUDA chỉ chạy `--offline` để kiểm tra pipeline; không báo cáo số liệu từ chế độ này và không fallback sang endpoint (checkpoint có `inferenceProviderMapping: {}`).
 
-## Cập nhật v1.0.1 (29/11/2026)
+## Cập nhật v1.0.1–v1.0.2 (29/11/2026)
 
 - Đã đọc `config.json` trực tiếp từ checkpoint gated (cell `hf_access`), cập nhật `docs/model_architecture.md`, `docs/report_final.md` và `document/02_architecture_analysis.md`; mirror chỉ còn dùng để đối chiếu.
 - Thêm `scripts/check_sandbox_posix.py` (chạy trên Colab/Linux) và `scripts/check_ui_browser.py`; browser check chạy tại máy này cho `UI_BROWSER_OK`.
-- Không đổi số liệu benchmark: artifact vẫn dựng từ `run_id=20261127T192206Z`. Lượt đo mới `20261129T124642Z` trên Colab chỉ là bản kiểm chứng lại, chưa được chọn làm nguồn chính cho đến khi có file raw và có quyết định đổi `run_id`.
+- `v1.0.2`: sửa ca `child PID differs from parent` trong script POSIX — so với `os.getppid()` (tiến trình điều khiển), không phải `os.getpid()` của chính tiến trình con.
+- Không đổi số liệu benchmark: artifact vẫn dựng từ `run_id=20261127T192206Z`. Lượt đo mới `20261129T124642Z` trên Colab chỉ là bản kiểm chứng lại, chưa được chọn làm nguồn chính cho đến khi có file raw và có quyết định đổi `run_id`. Cell 8 báo zip chỉ chứa raw của lượt mới; raw của lượt 27/11 không còn trong bản clone Colab.

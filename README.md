@@ -9,7 +9,7 @@
 - [Báo cáo cuối (PDF)](report.pdf) · [nguồn Markdown](docs/report_final.md)
 - [Slide thuyết trình (PPTX)](presentation.pptx) · [bản PDF dự phòng](presentation.pdf)
 - [Phân tích kết quả](docs/results_analysis.md) · [ghi chú phát hành](docs/release_notes_v1.0.0.md)
-- Tag cuối: `v1.0.1` (đối chiếu config gated + check POSIX/browser) · các tag trước: `v1.0.0`, `v0.1.0-alpha`. Dựng lại artifact: `python scripts/build_artifacts.py` (cài `requirements-docs.txt` trước).
+- Tag cuối: `v1.0.2` (sửa check POSIX) · các tag trước: `v1.0.1` (config gated + browser), `v1.0.0`, `v0.1.0-alpha`. Dựng lại artifact: `python scripts/build_artifacts.py` (cài `requirements-docs.txt` trước).
 
 ## 1. Trạng thái nhanh
 

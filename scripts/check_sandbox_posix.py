@@ -87,7 +87,7 @@ CASES = [
     (
         "child PID differs from parent",
         "import os\ndef solution():\n    return os.getpid()\n",
-        "import os\nassert solution() != os.getpid()\n",
+        "import os\nassert solution() != os.getppid()\n",
         {"test_passed": True},
     ),
     (
