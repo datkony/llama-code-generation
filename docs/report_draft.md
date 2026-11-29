@@ -1,5 +1,7 @@
 # Bản thảo báo cáo công khai — Llama cho sinh mã Python
 
+> Bản cuối đã khóa tại [docs/report_final.md](report_final.md) (và `report.pdf`); file này chỉ giữ lại để đối chiếu lịch sử biên tập.
+
 > **Cách dùng:** số liệu trong file này được điền từ `results/summary/benchmark_20261127T192206Z.json`. Trước khi nộp cần đối chiếu với file raw từ Colab và bổ sung phân tích định tính. **Không** chép số benchmark của Llama 3/Code Llama/Llama 4 làm kết quả đo của nhóm.
 
 ## Tóm tắt

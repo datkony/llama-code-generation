@@ -4,6 +4,13 @@
 
 > Mốc nộp cuối cùng: **30/11/2026** (điều chỉnh từ 13/12). proposal gốc nằm trong thư mục `document/` (nội bộ, đã bị `.gitignore` chặn không push lên GitHub).
 
+## Sản phẩm nộp
+
+- [Báo cáo cuối (PDF)](report.pdf) · [nguồn Markdown](docs/report_final.md)
+- [Slide thuyết trình (PPTX)](presentation.pptx) · [bản PDF dự phòng](presentation.pdf)
+- [Phân tích kết quả](docs/results_analysis.md) · [ghi chú phát hành](docs/release_notes_v1.0.0.md)
+- Tag cuối: `v1.0.0` · tag alpha: `v0.1.0-alpha`. Dựng lại artifact: `python scripts/build_artifacts.py` (cài `requirements-docs.txt` trước).
+
 ## 1. Trạng thái nhanh
 
 - Pipeline đã chạy **thật trên GPU Colab (T4)** với `meta-llama/Llama-3.1-8B-Instruct`, backend `local` 4-bit. `run_id = 20261127T192206Z`, 70 bản ghi (35 bài × 2 prompt). Xem `results/README.md`.
@@ -75,12 +82,15 @@ src/            model_loader, prompt_builder, generator, code_extractor,
                 sandbox, evaluator, logging_utils
 app/            demo.py (Gradio + CLI)
 scripts/        check_runtime.py, smoke_test.py, run_benchmark.py, generate_cli.py,
-                runtime_probe.ipynb
+                build_artifacts.py, runtime_probe.ipynb
 tests/          unittest (chạy được cả bằng pytest)
 docs/           architecture.md, experiment_protocol.md, report_draft.md,
+                report_final.md, results_analysis.md, release_notes_v1.0.0.md,
                 model_architecture.md, generation_pipeline.md, model_comparison.md,
-                dataset.md, metrics.md, baseline.md, sandbox.md
+                dataset.md, metrics.md, baseline.md, sandbox.md, demo_guide.md
 results/        raw/, summary/, README.md (nguồn gốc số liệu)
+report.pdf, presentation.pptx, presentation.pdf — sản phẩm dựng từ summary
+requirements-docs.txt — dependency riêng để dựng PDF/PPTX
 document/       tài liệu nội bộ — KHÔNG push GitHub
 ```
 
@@ -98,10 +108,11 @@ document/       tài liệu nội bộ — KHÔNG push GitHub
 python -m unittest discover -s tests -v
 ```
 
-Lần chạy gần nhất: **16 test, OK**.
+Lần chạy gần nhất: **19 test, OK**. Kiểm tra giao diện: `python app/demo.py --check-ui` → `UI_OK`. Đối chiếu số liệu artifact: `python scripts/build_artifacts.py --check` → `ARTIFACTS_CONSISTENT`.
 
 ## 8. Tài liệu kỹ thuật công khai
 
 - [Kiến trúc Llama 3.1 8B](docs/model_architecture.md) · [Quy trình sinh mã](docs/generation_pipeline.md) · [So sánh Llama/Code Llama/Llama 4](docs/model_comparison.md)
 - [Dataset](docs/dataset.md) · [Metric](docs/metrics.md) · [Baseline](docs/baseline.md) · [Sandbox](docs/sandbox.md)
 - [Hướng dẫn demo alpha](docs/demo_guide.md) · [Giao thức thí nghiệm](docs/experiment_protocol.md) · [Kiến trúc demo](docs/architecture.md) · [Bản nháp báo cáo](docs/report_draft.md)
+- [Báo cáo cuối](docs/report_final.md) · [Phân tích kết quả](docs/results_analysis.md) · [Hướng dẫn dựng artifact](#sản-phẩm-nộp)
