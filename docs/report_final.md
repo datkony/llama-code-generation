@@ -100,7 +100,7 @@ Mỗi bài có `prompt`, `entry_point`, `examples`, `test_code` công khai và `
 
 ### 4.4 Metric
 
-Với một lần sinh mỗi bài, `pass@1 = số bài test_passed=true / 35`, `syntax_validity = số bài ast.parse thành công / 35`. `latency_s` là thời gian quanh lời gọi `model.generate`; p50 là trung vị của `latency_s`. p95 được định nghĩa trong `docs/metrics.md` nhưng **chưa có số liệu** vì file raw chưa được export về repo (xem mục 7). Mỗi dòng JSONL lưu `task_id`, `prompt_variant`, `model_id`, `revision`, `backend`, `decoding_config`, `latency_s`, `n_new_tokens`, `syntax_valid`, `test_passed`, `error_type`, `exec_seconds` và `generation`.
+Với một lần sinh mỗi bài, `pass@1 = số bài test_passed=true / 35`, `syntax_validity = số bài ast.parse thành công / 35`. `latency_s` là thời gian quanh lời gọi `model.generate`; p50 là trung vị của `latency_s`. p95 được định nghĩa trong `docs/metrics.md` nhưng **chưa có số liệu** vì file raw của lượt 27/11 chưa được export về repo (xem mục 7). Mỗi dòng JSONL lưu `task_id`, `prompt_variant`, `model_id`, `revision`, `backend`, `decoding_config`, `latency_s`, `n_new_tokens`, `syntax_valid`, `test_passed`, `error_type`, `exec_seconds` và `generation`.
 
 ### 4.5 Quy trình chạy lại
 
@@ -158,12 +158,12 @@ Ba lỗi của A gồm 1 `assertion` (mã chạy được nhưng sai kỳ vọng
 
 1. **Cỡ mẫu:** 35 bài tự biên soạn là nhỏ; khoảng tin cậy của `pass@1` không được tính từ summary, và không ngoại suy sang toàn bộ mô hình hay họ Llama.
 2. **Một lần lấy mẫu:** decoding greedy cho output xác định, nhưng không có nhiều sample để ước lượng độ bền của prompt.
-3. **Thiếu file raw trong repo:** chặn p95, đối chiếu từng bản ghi và trích ví dụ lỗi thật. Không suy p95 từ mean/median và không tạo raw giả.
+3. **Thiếu file raw của lượt 27/11 trong repo:** chặn p95, đối chiếu từng bản ghi và trích ví dụ lỗi thật cho lượt đang báo cáo. Không suy p95 từ mean/median và không tạo raw giả. Lượt kiểm chứng 29/11 có raw riêng nhưng không được dùng thay số liệu đã chốt.
 4. **Cấu hình kiến trúc:** đã đọc trực tiếp từ checkpoint gated 29/11 và khớp mirror; riêng `head_dim` không được khai báo nên 128 là suy ra. Ước lượng KV cache 128 KiB/token vẫn là suy từ config, không phải đo VRAM.
 5. **Ngôn ngữ:** prompt tiếng Anh trong khi đề gốc có thể tiếng Việt; không có phép đối chiếu song ngữ.
-6. **Sandbox:** guard best-effort trên Windows; chưa có network namespace hay giới hạn RAM bằng stdlib. Các test POSIX (fork/exec, socket, RAM) chưa chạy; cần chạy trên Colab/Linux.
-7. **UI:** mới kiểm chứng khởi tạo (`--check-ui`), chưa thử bấm nút trên trình duyệt thật.
-8. **Hướng phát triển:** export raw và bổ sung p95 + ví dụ lỗi; tăng tập bài và số sample; hoàn tất test sandbox POSIX; nếu được phép, đóng gói Docker cho nghiệm thu. (Đọc config từ checkpoint gated đã xong 29/11.)
+6. **Sandbox:** guard best-effort; chưa có network namespace hay giới hạn RAM bằng stdlib trên Windows. Bộ test POSIX (timeout, import/socket, `os.fork`/`execv`, `RLIMIT_AS`, tách PID, chặn ghi ngoài thư mục) đã chạy trên Colab Linux ngày 29/11 → `POSIX_SANDBOX_OK` (8/8), nhưng đây vẫn không phải hardened container.
+7. **UI:** `python app/demo.py --check-ui` → `UI_OK`; bổ sung `python scripts/check_ui_browser.py` dùng Chromium headless, tick Offline, bấm **Sinh mã** và **Chạy test trong sandbox** → `UI_BROWSER_OK`. Chưa bấm với model thật trên Colab.
+8. **Hướng phát triển:** export raw của lượt 27/11 để bổ sung p95 + ví dụ lỗi; tăng tập bài và số sample; nếu được phép, đóng gói Docker cho nghiệm thu. (Đọc config gated, test POSIX và browser check đã hoàn tất 29/11.)
 
 ## 8. Kết luận
 

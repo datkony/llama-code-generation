@@ -9,7 +9,7 @@
 - [Báo cáo cuối (PDF)](report.pdf) · [nguồn Markdown](docs/report_final.md)
 - [Slide thuyết trình (PPTX)](presentation.pptx) · [bản PDF dự phòng](presentation.pdf)
 - [Phân tích kết quả](docs/results_analysis.md) · [ghi chú phát hành](docs/release_notes_v1.0.0.md)
-- Tag cuối: `v1.0.2` (sửa check POSIX) · các tag trước: `v1.0.1` (config gated + browser), `v1.0.0`, `v0.1.0-alpha`. Dựng lại artifact: `python scripts/build_artifacts.py` (cài `requirements-docs.txt` trước).
+- Tag cuối: `v1.0.3` (chốt POSIX + quyết định lượt đo) · các tag trước: `v1.0.2`, `v1.0.1` (config gated + browser), `v1.0.0`, `v0.1.0-alpha`. Dựng lại artifact: `python scripts/build_artifacts.py` (cài `requirements-docs.txt` trước).
 
 ## 1. Trạng thái nhanh
 
@@ -110,7 +110,7 @@ python -m unittest discover -s tests -v
 
 Lần chạy gần nhất: **19 test, OK**. Kiểm tra giao diện: `python app/demo.py --check-ui` → `UI_OK`; test trình duyệt thật: `python scripts/check_ui_browser.py` → `UI_BROWSER_OK` (cần `pip install playwright && playwright install chromium`, chế độ offline). Đối chiếu số liệu artifact: `python scripts/build_artifacts.py --check` → `ARTIFACTS_CONSISTENT`.
 
-Test an toàn chỉ chạy được trên POSIX (Colab/Linux): `python scripts/check_sandbox_posix.py` → mong đợi `POSIX_SANDBOX_OK`. Trên Windows script này báo `SKIP`.
+Test an toàn chỉ chạy được trên POSIX (Colab/Linux): `python scripts/check_sandbox_posix.py` → đã chạy trên Colab Linux ngày 29/11, `POSIX_SANDBOX_OK` (8/8). Trên Windows script này báo `SKIP`. Số liệu báo cáo vẫn lấy từ lượt `20261127T192206Z`; lượt kiểm chứng `20261129T124642Z` không được trộn vào.
 
 ## 8. Tài liệu kỹ thuật công khai
 
