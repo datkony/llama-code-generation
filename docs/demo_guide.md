@@ -68,7 +68,7 @@ Mỗi dòng log có: `timestamp`, `task_id`, `split`, `prompt_variant`, `model_i
 ## 5. Phạm vi alpha
 
 - Đã có: nạp model local 4-bit, Prompt A/B, trích code, sandbox có guard best-effort, log JSONL + summary.
-- Chưa có: đóng gói Docker, network namespace, hardening production, p95 từ raw log (file raw của `20261127T192206Z` vẫn cần export từ Colab).
-- Nếu chạy lại benchmark sau khi sandbox đổi cấu hình, dùng `run_id` mới; không trộn với summary cũ.
+- Chưa có: đóng gói Docker, network namespace, hardening production.
+- Nếu chạy lại benchmark sau khi sandbox đổi cấu hình, dùng `run_id` mới; không trộn với kết quả cũ. Log và summary sinh ra ở `results/` chỉ dùng cục bộ, không commit.
 
-Cấu hình mẫu xem [configs/experiment.yaml](../configs/experiment.yaml); kết quả thật duy nhất hiện có xem [docs/baseline.md](baseline.md).
+Cấu hình mẫu xem [configs/experiment.yaml](../configs/experiment.yaml). Định nghĩa metric xem [docs/metrics.md](metrics.md); báo cáo kết quả và slide là sản phẩm nộp riêng, không nằm trong repo này.

@@ -1,6 +1,0 @@
-# Chỉ cần để dựng bản PDF/PPTX từ số liệu đã khóa.
-# Không phải dependency của pipeline; cài riêng, không cài lên môi trường chạy demo.
-python-pptx==1.0.2
-reportlab==4.4.4
-# reportlab 5.x đòi pillow>=13, xung đột với gradio 5/6 (<13). Giữ pillow 12.x.
-pillow>=12,<13

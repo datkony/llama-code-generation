@@ -85,4 +85,4 @@ Mã do mô hình sinh ra không bao giờ chạy trong tiến trình chính. San
 | `src/code_extractor.py` | Trích code block đầu tiên, kiểm tra cú pháp |
 | `src/sandbox.py`, `src/evaluator.py` | Thực thi có giới hạn, gom `pass/fail` và `error_type` |
 
-Tham khảo thêm: [docs/model_architecture.md](model_architecture.md), [docs/architecture.md](architecture.md).
+Tham khảo thêm: [Kiến trúc demo](architecture.md), [Metric](metrics.md) và [Sandbox](sandbox.md). Phần phân tích kiến trúc chi tiết của mô hình là tài liệu nộp riêng, không nằm trong repository demo này.
