@@ -26,3 +26,7 @@ __pycache__/
 venv/
 .pytest_cache/
 .ipynb_checkpoints/
+
+# Cấu hình trình soạn thảo/IDE (không commit)
+.vscode/
+.idea/

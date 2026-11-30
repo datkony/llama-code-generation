@@ -12,9 +12,25 @@ Demo gồm giao diện Gradio và CLI dùng chung một pipeline: `prompt → ge
 
 ```bash
 python app/demo.py --host 127.0.0.1 --port 7860
+
+# Kiểm tra giao diện khi chưa có GPU/token
+python app/demo.py --offline --host 127.0.0.1 --port 7860
 ```
 
-Giao diện có: ô mô tả bài toán, tên hàm, unit test, chọn Prompt A/B, temperature/top-p/max tokens, nút **Sinh mã**, vùng hiển thị code, thông tin model/revision/backend/dtype/latency và nút **Chạy test trong sandbox**. Model được nạp một lần và tái dùng giữa các lượt bấm nút.
+Giao diện chỉ gồm bốn vùng: ô **Prompt** (Enter để sinh mã, Shift+Enter để xuống dòng, hoặc nút **Sinh mã**), **Log tính toán** để theo dõi từng bước, khung **Mã Python được sinh**, và **Sandbox** để chạy thử mã trong tiến trình con. Prompt không yêu cầu sinh mã (rỗng, lời chào, văn bản vô nghĩa) bị chặn ngay với thông báo lỗi. Model được nạp một lần và tái dùng giữa các lượt bấm nút.
+
+### Chạy giao diện trên Colab GPU
+
+`scripts/runtime_probe.ipynb` chỉ kiểm tra và benchmark **bên trong runtime Colab**; notebook không truyền GPU sang một tiến trình Gradio chạy trên máy local. Vì vậy notebook có thể chạy xong cả 8 cell nhưng `python app/demo.py` trên Windows vẫn báo `Không phát hiện CUDA` nếu máy local chỉ cài `torch+cpu`.
+
+Sau khi Colab đã qua các cell cài dependency và xác thực HF token, khởi động UI ngay trong runtime đó:
+
+```python
+%cd /content/llama-code-generation
+!python app/demo.py --backend local --share
+```
+
+Mở link `*.gradio.live` do Gradio in ra; cell sẽ chạy cho đến khi dừng server. Kiểm tra cùng runtime bằng `!python scripts/check_runtime.py`: `torch.cuda_available` phải là `true`.
 
 Để kiểm tra giao diện khởi tạo được mà không mở server (dùng trong CI):
 
@@ -57,10 +73,11 @@ Mỗi dòng log có: `timestamp`, `task_id`, `split`, `prompt_variant`, `model_i
 
 | Triệu chứng | Nguyên nhân / cách xử lý |
 |---|---|
-| `Không phát hiện CUDA...` | Bật T4 GPU trong Colab rồi chạy lại notebook cell 1–4; không quay lại endpoint (checkpoint có `inferenceProviderMapping: {}`). |
+| `Không phát hiện CUDA...` | Tiến trình Gradio đang chạy không thấy CUDA. Chạy `python scripts/check_runtime.py` trong **cùng terminal** để đối chiếu; nếu UI chạy trên máy CPU, dùng `--offline`, hoặc khởi động UI trong runtime Colab GPU (`--backend local --share`). Notebook ở runtime khác không chia sẻ GPU. |
+| `Môi trường: ... backend=auto (nguồn: biến môi trường MODEL_BACKEND)` | Kiểm tra `.env`/biến `MODEL_BACKEND`. `auto` chỉ chọn được backend local khi **chính tiến trình Gradio** thấy CUDA; nếu không, nó báo lỗi thay vì dùng endpoint (checkpoint có `inferenceProviderMapping: {}`). |
 | `Không nạp được model` | Chấp nhận license trên trang model, đặt `HF_TOKEN` trong môi trường; không commit token. |
 | `Gradio chưa cài` | `pip install -r requirements.txt`, hoặc dùng `--cli`. |
-| `Mô tả bài toán đang trống` | Nhập đề bài trước khi bấm Sinh mã. |
+| `Prompt đang trống` hoặc `Prompt chưa đủ rõ` | Nhập mô tả hàm/chương trình Python cụ thể trước khi bấm Sinh mã. |
 | `error_type = timeout` | Mã sinh ra có vòng lặp; sandbox đã dừng ở `timeout_s` (mặc định 5 giây). |
 | `error_type = syntax` hoặc `runtime` | Đọc `stderr`/`syntax_message` trong log; không sửa tay output trước khi chấm điểm. |
 | `offline-fixture` trong log | Đang chạy chế độ kiểm tra pipeline; không dùng kết quả này làm số liệu báo cáo. |

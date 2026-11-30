@@ -13,6 +13,7 @@ without installing model libraries first.
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
 
 TOKEN_ENV_NAMES = (
@@ -218,14 +219,19 @@ def load_model(config: dict | None = None, backend_override: str | None = None):
             import torch
 
             has_gpu = bool(torch.cuda.is_available())
+            torch_version = getattr(torch, "__version__", "?")
         except Exception:
             has_gpu = False
+            torch_version = "chưa cài"
         if not has_gpu:
             raise RuntimeError(
-                "Không phát hiện CUDA. HF Inference Providers không hỗ trợ checkpoint "
-                "Llama gated này (inferenceProviderMapping: {}), nên không có endpoint dự phòng. "
-                "Hãy bật GPU trong Colab: Runtime → Change runtime type → T4 GPU, "
-                "rồi chạy lại cell 1 → 2 → 3 → 4."
+                "Không phát hiện CUDA trong tiến trình Python đang chạy "
+                f"({sys.executable}, torch={torch_version}). "
+                "HF Inference Providers không hỗ trợ checkpoint Llama gated này "
+                "(inferenceProviderMapping: {}), nên không có endpoint dự phòng. "
+                "Nếu dùng Colab: bật T4 và khởi động Gradio ngay trong runtime đó "
+                "(`python app/demo.py --backend local --share`); notebook ở runtime "
+                "khác không chia sẻ GPU. Nếu máy chỉ có CPU: dùng `--offline` để thử UI."
             )
         backend = "local"
 

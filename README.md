@@ -49,11 +49,12 @@ python scripts/run_benchmark.py --backend local --variants A,B
 
 # Giao diện Gradio
 python app/demo.py --host 127.0.0.1 --port 7860
+python app/demo.py --offline                # thử UI/pipeline khi máy chỉ có CPU
 python app/demo.py --cli --offline          # CLI nhanh, không GPU
 python app/demo.py --check-ui               # kiểm tra khởi tạo UI trong CI
 ```
 
-Xem [docs/demo_guide.md](docs/demo_guide.md) để biết chi tiết các nút điều khiển và cách đọc log.
+Máy chỉ có `torch+cpu` không chạy được Llama 8B. Muốn dùng GPU, khởi động UI ngay trong runtime Colab GPU (`python app/demo.py --backend local --share`); notebook `runtime_probe` ở runtime khác không chia sẻ GPU cho tiến trình local. Xem [docs/demo_guide.md](docs/demo_guide.md) để biết chi tiết.
 
 ## 4. Cấu trúc mã nguồn
 
